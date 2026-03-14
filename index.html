@@ -1,15 +1,19 @@
-
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Incidencias — Filtraciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;}
 :root{
-  --bg:#0d0f1a;--bg2:#13162a;--bg3:#1a1e35;--bg4:#21263d;--bg5:#272c45;
+  --bg:#0d0f1a;--bg2:#13162a;--bg3:#1a1e35;--bg4:#21263d;
   --border:#2a2f4a;--border2:#353b5e;
   --text:#e8ecf8;--text2:#9aa3c4;--text3:#5c6490;
   --blue:#4a9eff;--green:#00d084;--yellow:#f5c842;--orange:#ff8c42;--red:#ff4d6a;--purple:#a78bfa;
 }
-body{font-family:'Inter',var(--font-sans);background:var(--bg);color:var(--text);}
-.dash{background:var(--bg);min-height:600px;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
 
 .header{padding:1.5rem 1.75rem 1rem;background:linear-gradient(135deg,#0d0f1a 0%,#141830 60%,#1a1035 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
 .header::after{content:'';position:absolute;right:0;top:0;width:200px;height:100%;background:radial-gradient(ellipse at right center,rgba(56,189,248,0.08) 0%,transparent 70%);}
@@ -19,14 +23,14 @@ body{font-family:'Inter',var(--font-sans);background:var(--bg);color:var(--text)
 .header-meta{font-size:12px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
 .drop-icon{position:absolute;right:1.75rem;top:50%;transform:translateY(-50%);opacity:.85;}
 
-.tabs-bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.75rem;background:var(--bg2);border-bottom:1px solid var(--border);}
+.tabs-bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.75rem;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
 .tabs{display:flex;gap:4px;}
-.tab{display:flex;align-items:center;gap:6px;padding:7px 16px;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;border:none;background:transparent;color:var(--text3);}
+.tab{display:flex;align-items:center;gap:6px;padding:7px 16px;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;border:none;background:transparent;color:var(--text3);transition:all .15s;}
 .tab:hover{color:var(--text2);background:var(--bg3);}
 .tab.active{color:var(--text);background:var(--bg4);border-bottom:2px solid var(--blue);}
 .tab.active.t-otras{border-bottom-color:var(--yellow);}
-.upload-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:12px;border:1px solid #c49a00;border-radius:6px;cursor:pointer;color:var(--yellow);background:rgba(245,200,66,.08);font-weight:500;}
-.upload-btn:hover{background:rgba(245,200,66,.15);}
+.upload-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:12px;border:1px solid #c49a00;border-radius:6px;cursor:pointer;color:var(--yellow);background:rgba(245,200,66,.08);font-weight:500;transition:background .15s;}
+.upload-btn:hover{background:rgba(245,200,66,.18);}
 .upload-btn svg{width:13px;height:13px;}
 #file-input{display:none;}
 
@@ -58,8 +62,8 @@ body{font-family:'Inter',var(--font-sans);background:var(--bg);color:var(--text)
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .donut-center-num{font-size:22px;font-weight:700;color:var(--text);}
 .donut-center-lbl{font-size:10px;color:var(--text3);}
-.donut-legend .dl-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
-.donut-legend .dl-row:last-child{margin-bottom:0;}
+.dl-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.dl-row:last-child{margin-bottom:0;}
 .dl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .dl-lbl{font-size:12px;color:var(--text2);flex:1;}
 .dl-val{font-size:13px;font-weight:600;}
@@ -78,7 +82,7 @@ body{font-family:'Inter',var(--font-sans);background:var(--bg);color:var(--text)
 .search-box input::placeholder{color:var(--text3);}
 .clear-btn{font-size:11px;padding:4px 10px;border:1px solid var(--border2);border-radius:5px;cursor:pointer;background:transparent;color:var(--text3);display:none;}
 .clear-btn:hover{color:var(--text);}
-.prio-filters{display:flex;gap:6px;}
+.prio-filters{display:flex;gap:6px;flex-wrap:wrap;}
 .pf{padding:5px 11px;font-size:11px;font-weight:500;border-radius:99px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);}
 .pf:hover{background:var(--bg4);}
 .pf.pf-all.sel{background:var(--bg4);border-color:var(--border2);color:var(--text);}
@@ -90,32 +94,26 @@ body{font-family:'Inter',var(--font-sans);background:var(--bg);color:var(--text)
 .table-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
 .table-hdr{padding:.625rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;background:var(--bg3);}
 .table-hdr span{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;}
-#row-count,#row-count-otras{font-size:11px;color:var(--text3);margin-left:auto;}
+.row-count{font-size:11px;color:var(--text3);margin-left:auto;}
 .tbl-wrap{overflow-x:auto;}
 table{width:100%;border-collapse:collapse;font-size:12px;}
 thead th{padding:8px 12px;font-size:10px;font-weight:600;color:var(--text3);text-align:left;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;background:var(--bg3);}
-
 .gh td{padding:5px 12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border);}
 .gh-urgente td{background:#1e0a12;color:var(--red);}
 .gh-critica td{background:#1e1008;color:var(--orange);}
 .gh-alta td{background:#1e1a04;color:var(--yellow);}
 .gh-media td{background:#081422;color:var(--blue);}
-
 .tr-u{background:#180810;}
 .tr-c{background:#180e06;}
 .tr-a{background:#181602;}
 .tr-m{background:#06101e;}
 .tr-otras{background:#12102a;}
-
 tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:filter .1s;}
 tbody tr:last-child{border-bottom:none;}
-tbody tr:not(.gh):hover{filter:brightness(1.35);}
-/* tooltip hint */
-tbody tr:not(.gh):hover .titulo-col::after{content:' ↗';color:var(--blue);font-size:11px;}
-
+tbody tr:not(.gh):hover{filter:brightness(1.4);}
 tbody td{padding:9px 12px;color:var(--text);vertical-align:middle;}
 .id-col{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);}
-.titulo-col{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);}
+.titulo-col{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);}
 .tienda-col{font-weight:600;}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid transparent;}
 .badge::before{content:'';width:5px;height:5px;border-radius:50%;}
@@ -126,129 +124,127 @@ tbody td{padding:9px 12px;color:var(--text);vertical-align:middle;}
 .b-otros{background:rgba(167,139,250,.15);color:var(--purple);border-color:var(--purple);}.b-otros::before{background:var(--purple);}
 .no-results{text-align:center;padding:2.5rem;color:var(--text3);font-size:13px;}
 mark{background:#3d3300;color:#ffd700;border-radius:2px;padding:0 2px;}
-
-.click-hint{font-size:10px;color:var(--text3);margin-bottom:.5rem;display:flex;align-items:center;gap:4px;}
-.click-hint svg{width:12px;height:12px;}
+.click-hint{font-size:10px;color:var(--text3);margin-bottom:.5rem;display:flex;align-items:center;gap:5px;}
 </style>
+</head>
+<body>
 
-<div class="dash">
-  <div class="header">
-    <div class="header-title">
-      <span style="font-size:22px">🌧️</span>
-     <h1>Panel de Control de <span>Incidencias</span></h1>
-    </div>
-    <div class="header-meta" id="header-meta">Cargando...</div>
-    <div class="drop-icon">
-      <svg width="48" height="64" viewBox="0 0 60 80" fill="none">
-        <path d="M30 5 C30 5 5 38 5 52 C5 66 16.2 75 30 75 C43.8 75 55 66 55 52 C55 38 30 5 30 5Z" fill="#38bdf8" opacity="0.85"/>
-        <path d="M30 20 C30 20 14 43 14 52 C14 61 21 68 30 68" stroke="rgba(255,255,255,0.3)" stroke-width="2" fill="none"/>
-      </svg>
-    </div>
+<div class="header">
+  <div class="header-title">
+    <span style="font-size:22px">🌧️</span>
+    <h1>Control de Incidencias de <span>Tiendas</span></h1>
+  </div>
+  <div class="header-meta" id="header-meta">Cargando...</div>
+  <div class="drop-icon">
+    <svg width="48" height="64" viewBox="0 0 60 80" fill="none">
+      <path d="M30 5 C30 5 5 38 5 52 C5 66 16.2 75 30 75 C43.8 75 55 66 55 52 C55 38 30 5 30 5Z" fill="#38bdf8" opacity="0.85"/>
+      <path d="M30 20 C30 20 14 43 14 52 C14 61 21 68 30 68" stroke="rgba(255,255,255,0.3)" stroke-width="2" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <div class="tabs">
+    <button class="tab t-filt active" data-tab="filtraciones">🌧️ Filtraciones</button>
+    <button class="tab t-otras" data-tab="otras">📋 Otras Incidencias</button>
+  </div>
+  <label class="upload-btn" for="file-input">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Actualizar Datos
+  </label>
+  <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
+</div>
+
+<!-- FILTRACIONES -->
+<div class="page active" id="page-filtraciones">
+  <div class="metric-grid">
+    <div class="mcard c-blue"><div class="mcard-lbl">Total Filtraciones</div><div class="mcard-val" id="m-total">—</div><div class="mcard-sub" id="m-total-sub">—</div></div>
+    <div class="mcard c-green"><div class="mcard-lbl">Severidad Leve</div><div class="mcard-val" id="m-leve">—</div><div class="mcard-sub">Prioridad Media</div></div>
+    <div class="mcard c-yellow"><div class="mcard-lbl">Severidad Moderada</div><div class="mcard-val" id="m-mod">—</div><div class="mcard-sub">Prioridad Alta</div></div>
+    <div class="mcard c-red"><div class="mcard-lbl">Severidad Crítica</div><div class="mcard-val" id="m-crit">—</div><div class="mcard-sub">Crítica / Urgente</div></div>
+    <div class="mcard c-purple"><div class="mcard-lbl">Otras Incidencias</div><div class="mcard-val" id="m-otros">—</div><div class="mcard-sub">Fuera del foco</div></div>
   </div>
 
-  <div class="tabs-bar">
-    <div class="tabs">
-      <button class="tab t-filt active" data-tab="filtraciones">🌧️ Filtraciones</button>
-      <button class="tab t-otras" data-tab="otras">📋 Otras Incidencias</button>
-    </div>
-    <label class="upload-btn" for="file-input">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      Actualizar Datos
-    </label>
-    <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
-  </div>
-
-  <!-- FILTRACIONES -->
-  <div class="page active" id="page-filtraciones">
-    <div class="metric-grid">
-      <div class="mcard c-blue"><div class="mcard-lbl">Total Filtraciones</div><div class="mcard-val" id="m-total">—</div><div class="mcard-sub" id="m-total-sub">—</div></div>
-      <div class="mcard c-green"><div class="mcard-lbl">Severidad Leve</div><div class="mcard-val" id="m-leve">—</div><div class="mcard-sub">Prioridad Media</div></div>
-      <div class="mcard c-yellow"><div class="mcard-lbl">Severidad Moderada</div><div class="mcard-val" id="m-mod">—</div><div class="mcard-sub">Prioridad Alta</div></div>
-      <div class="mcard c-red"><div class="mcard-lbl">Severidad Crítica</div><div class="mcard-val" id="m-crit">—</div><div class="mcard-sub">Crítica / Urgente</div></div>
-      <div class="mcard c-purple"><div class="mcard-lbl">Otras Incidencias</div><div class="mcard-val" id="m-otros">—</div><div class="mcard-sub">Fuera del foco</div></div>
-    </div>
-
-    <div class="section-title">Análisis Visual</div>
-    <div class="charts-grid">
-      <div class="chart-card">
-        <div class="chart-card-title">Distribución por Severidad</div>
-        <div class="donut-wrap">
-          <div style="position:relative;width:130px;height:130px;flex-shrink:0;">
-            <canvas id="donutChart" width="130" height="130"></canvas>
-            <div class="donut-center"><div class="donut-center-num" id="donut-num">—</div><div class="donut-center-lbl">tickets</div></div>
-          </div>
-          <div class="donut-legend">
-            <div class="dl-row"><span class="dl-dot" style="background:var(--red)"></span><span class="dl-lbl">Crítica</span><span class="dl-val" id="dl-crit" style="color:var(--red)">—</span><span class="dl-pct" id="dlp-crit">—</span></div>
-            <div class="dl-row"><span class="dl-dot" style="background:var(--yellow)"></span><span class="dl-lbl">Moderada</span><span class="dl-val" id="dl-mod" style="color:var(--yellow)">—</span><span class="dl-pct" id="dlp-mod">—</span></div>
-            <div class="dl-row"><span class="dl-dot" style="background:var(--green)"></span><span class="dl-lbl">Leve</span><span class="dl-val" id="dl-leve" style="color:var(--green)">—</span><span class="dl-pct" id="dlp-leve">—</span></div>
-          </div>
+  <div class="section-title">Análisis Visual</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-card-title">Distribución por Severidad</div>
+      <div class="donut-wrap">
+        <div style="position:relative;width:130px;height:130px;flex-shrink:0;">
+          <canvas id="donutChart" width="130" height="130"></canvas>
+          <div class="donut-center"><div class="donut-center-num" id="donut-num">—</div><div class="donut-center-lbl">tickets</div></div>
+        </div>
+        <div>
+          <div class="dl-row"><span class="dl-dot" style="background:var(--red)"></span><span class="dl-lbl">Crítica</span><span class="dl-val" id="dl-crit" style="color:var(--red)">—</span><span class="dl-pct" id="dlp-crit">—</span></div>
+          <div class="dl-row"><span class="dl-dot" style="background:var(--yellow)"></span><span class="dl-lbl">Moderada</span><span class="dl-val" id="dl-mod" style="color:var(--yellow)">—</span><span class="dl-pct" id="dlp-mod">—</span></div>
+          <div class="dl-row"><span class="dl-dot" style="background:var(--green)"></span><span class="dl-lbl">Leve</span><span class="dl-val" id="dl-leve" style="color:var(--green)">—</span><span class="dl-pct" id="dlp-leve">—</span></div>
         </div>
       </div>
-      <div class="chart-card">
-        <div class="chart-card-title">Filtraciones por Prioridad</div>
-        <div id="bar-chart-container" style="margin-top:8px;"></div>
-      </div>
     </div>
-
-    <div class="section-title">Detalle de Tickets</div>
-    <div class="click-hint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      Hacé clic en cualquier fila para abrir el ticket en InvGate
-    </div>
-    <div class="search-row">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="search-input" placeholder="Buscar número de tienda, ID de ticket o título...">
-        <button class="clear-btn" id="clear-btn" onclick="clearSearch()">✕</button>
-      </div>
-      <div class="prio-filters">
-        <button class="pf pf-all sel" data-prio="all">Todas</button>
-        <button class="pf pf-urgente" data-prio="Urgente">Urgente</button>
-        <button class="pf pf-critica" data-prio="Crítica">Crítica</button>
-        <button class="pf pf-alta" data-prio="Alta">Alta</button>
-        <button class="pf pf-media" data-prio="Media">Media</button>
-      </div>
-    </div>
-    <div class="table-card">
-      <div class="table-hdr"><span>Tickets de Filtraciones</span><span id="row-count">—</span></div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>ID Ticket</th><th>Tienda</th><th>Título</th><th>Prioridad</th><th>Fecha</th></tr></thead>
-          <tbody id="tbl-body"></tbody>
-        </table>
-        <div class="no-results" id="no-results" style="display:none">Sin resultados</div>
-      </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Filtraciones por Prioridad</div>
+      <div id="bar-chart-container" style="margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- OTRAS -->
-  <div class="page" id="page-otras">
-    <div class="metric-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-      <div class="mcard c-purple"><div class="mcard-lbl">Total Otras Incidencias</div><div class="mcard-val" id="m-otras-total" style="color:var(--purple)">—</div><div class="mcard-sub">No relacionadas a filtraciones</div></div>
-      <div class="mcard c-yellow"><div class="mcard-lbl">Prioridad Alta / Urgente</div><div class="mcard-val" id="m-otras-altas" style="color:var(--yellow)">—</div><div class="mcard-sub">Requieren atención</div></div>
-      <div class="mcard c-blue"><div class="mcard-lbl">Prioridad Media / Baja</div><div class="mcard-val" id="m-otras-bajas" style="color:var(--blue)">—</div><div class="mcard-sub">Seguimiento normal</div></div>
+  <div class="section-title">Detalle de Tickets</div>
+  <div class="click-hint">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Clic en cualquier fila para abrir el ticket en InvGate
+  </div>
+  <div class="search-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar número de tienda, ID de ticket o título...">
+      <button class="clear-btn" id="clear-btn" onclick="clearSearch()">✕</button>
     </div>
-    <div class="section-title">Detalle — Otras Incidencias</div>
-    <div class="click-hint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      Hacé clic en cualquier fila para abrir el ticket en InvGate
+    <div class="prio-filters">
+      <button class="pf pf-all sel" data-prio="all">Todas</button>
+      <button class="pf pf-urgente" data-prio="Urgente">Urgente</button>
+      <button class="pf pf-critica" data-prio="Crítica">Crítica</button>
+      <button class="pf pf-alta" data-prio="Alta">Alta</button>
+      <button class="pf pf-media" data-prio="Media">Media</button>
     </div>
-    <div class="search-row">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="search-otras" placeholder="Buscar tienda, ID o título...">
-        <button class="clear-btn" id="clear-otras-btn" onclick="clearOtras()">✕</button>
-      </div>
+  </div>
+  <div class="table-card">
+    <div class="table-hdr"><span>Tickets de Filtraciones</span><span class="row-count" id="row-count">—</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID Ticket</th><th>Tienda</th><th>Título</th><th>Prioridad</th><th>Fecha</th></tr></thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+      <div class="no-results" id="no-results" style="display:none">Sin resultados</div>
     </div>
-    <div class="table-card">
-      <div class="table-hdr"><span>Otras Incidencias</span><span id="row-count-otras">—</span></div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>ID Ticket</th><th>Tienda</th><th>Título</th><th>Prioridad</th><th>Categoría</th><th>Fecha</th></tr></thead>
-          <tbody id="tbl-otras-body"></tbody>
-        </table>
-        <div class="no-results" id="no-results-otras" style="display:none">Sin resultados</div>
-      </div>
+  </div>
+</div>
+
+<!-- OTRAS -->
+<div class="page" id="page-otras">
+  <div class="metric-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+    <div class="mcard c-purple"><div class="mcard-lbl">Total Otras Incidencias</div><div class="mcard-val" id="m-otras-total" style="color:var(--purple)">—</div><div class="mcard-sub">No relacionadas a filtraciones</div></div>
+    <div class="mcard c-yellow"><div class="mcard-lbl">Prioridad Alta / Urgente</div><div class="mcard-val" id="m-otras-altas" style="color:var(--yellow)">—</div><div class="mcard-sub">Requieren atención</div></div>
+    <div class="mcard c-blue"><div class="mcard-lbl">Prioridad Media / Baja</div><div class="mcard-val" id="m-otras-bajas" style="color:var(--blue)">—</div><div class="mcard-sub">Seguimiento normal</div></div>
+  </div>
+  <div class="section-title">Detalle — Otras Incidencias</div>
+  <div class="click-hint">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Clic en cualquier fila para abrir el ticket en InvGate
+  </div>
+  <div class="search-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-otras" placeholder="Buscar tienda, ID o título...">
+      <button class="clear-btn" id="clear-otras-btn" onclick="clearOtras()">✕</button>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-hdr"><span>Otras Incidencias</span><span class="row-count" id="row-count-otras">—</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID Ticket</th><th>Tienda</th><th>Título</th><th>Prioridad</th><th>Categoría</th><th>Fecha</th></tr></thead>
+        <tbody id="tbl-otras-body"></tbody>
+      </table>
+      <div class="no-results" id="no-results-otras" style="display:none">Sin resultados</div>
     </div>
   </div>
 </div>
@@ -257,9 +253,9 @@ mark{background:#3d3300;color:#ffd700;border-radius:2px;padding:0 2px;}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const BASE_URL='https://dia.cloud.invgate.net/requests/show/index/id/';
-function openTicket(id){if(id) openLink(BASE_URL+id);}
+function openTicket(id){if(id)window.open(BASE_URL+id,'_blank');}
 
-const KEYWORDS=['filtr','goter','humedad','inundad','cae agua','pierde agua','perdida de agua','desague','desagüe','agua'];
+const KEYWORDS=['filtr','goter','humedad','inundad','cae agua','pierde agua','perdida de agua','desague','desagüe','agua','gotera','goteras'];
 function isFilt(t){if(!t)return false;const l=t.toLowerCase();return KEYWORDS.some(k=>l.includes(k));}
 
 const PRIO_ORDER=['Urgente','Crítica','Alta','Media'];
@@ -323,7 +319,7 @@ function renderFilt(){
     const grp=groups[p];if(!grp.length)return;
     if(activePrio==='all')html+=`<tr class="gh ${GH_CLS[p]}"><td colspan="5">${GH_LBL[p]} · ${grp.length} ticket${grp.length!==1?'s':''}</td></tr>`;
     grp.forEach(d=>{
-      html+=`<tr class="${ROW_CLS[p]||''}" onclick="openTicket(${d.id})" title="Abrir ticket #${d.id} en InvGate">
+      html+=`<tr class="${ROW_CLS[p]||''}" onclick="openTicket(${d.id})" title="Abrir ticket #${d.id} en InvGate ↗">
         <td class="id-col">#${hl(d.id,searchTerm)}</td>
         <td class="tienda-col">${hl(d.tienda||'-',searchTerm)}</td>
         <td class="titulo-col">${hl(d.titulo||'-',searchTerm)}</td>
@@ -345,7 +341,7 @@ function renderOtras(){
   if(!otras.length){tbody.innerHTML='';noRes.style.display='block';return;}
   noRes.style.display='none';
   tbody.innerHTML=otras.map(d=>`
-    <tr class="tr-otras" onclick="openTicket(${d.id})" title="Abrir ticket #${d.id} en InvGate">
+    <tr class="tr-otras" onclick="openTicket(${d.id})" title="Abrir ticket #${d.id} en InvGate ↗">
       <td class="id-col">#${hl(d.id,searchOtras)}</td>
       <td class="tienda-col">${hl(d.tienda||'-',searchOtras)}</td>
       <td class="titulo-col">${hl(d.titulo||'-',searchOtras)}</td>
@@ -381,13 +377,17 @@ document.getElementById('file-input').addEventListener('change',function(e){
         es_filtracion:isFilt(r['Título']||r['Titulo']||r['titulo']||r['TITULO']||'')
       }));
       activePrio='all';searchTerm='';searchOtras='';
-      document.getElementById('search-input').value='';document.getElementById('search-otras').value='';
-      document.querySelectorAll('.pf').forEach(b=>b.classList.remove('sel'));document.querySelector('.pf-all').classList.add('sel');
+      document.getElementById('search-input').value='';
+      document.getElementById('search-otras').value='';
+      document.querySelectorAll('.pf').forEach(b=>b.classList.remove('sel'));
+      document.querySelector('.pf-all').classList.add('sel');
       updateAll();
-    }catch(err){alert('No se pudo leer el archivo.');}
+    }catch(err){alert('No se pudo leer el archivo. Asegurate que sea un .xlsx válido.');}
   };
   reader.readAsBinaryString(file);this.value='';
 });
 
 updateAll();
 </script>
+</body>
+</html>
